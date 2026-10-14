@@ -90,9 +90,9 @@ def prepare_laps():
 
 
 class RandomLapWindows(Dataset):
-    def __init__(self, laps, names, context):
+    def __init__(self, laps, names, context, seed=SEED):
         self.laps, self.names, self.context = laps, list(names), context
-        self.rng = np.random.default_rng(SEED)
+        self.rng = np.random.default_rng(seed)
 
     def __len__(self):
         return sum(math.ceil(len(self.laps[name]['x']) / WINDOW_LENGTH) for name in self.names)

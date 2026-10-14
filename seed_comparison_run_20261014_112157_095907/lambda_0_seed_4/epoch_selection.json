@@ -1,0 +1,7 @@
+{
+  "lambda_value": 0.0,
+  "seed": 4,
+  "best_epoch": 29,
+  "validation_mae_m": 1.2661560145450523,
+  "weights_path": "C:\\Users\\himan\\Desktop\\Project_Apex\\seed_comparison_run_20261014_112157_095907\\lambda_0_seed_4\\weights.pt"
+}

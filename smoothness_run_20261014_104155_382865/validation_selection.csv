@@ -1,0 +1,4 @@
+lambda_value,best_epoch,validation_mae_m,weights_path
+0.1,27,1.2534411756142778,C:\Users\himan\Desktop\Project_Apex\smoothness_run_20261014_104155_382865\lambda_0.1\weights.pt
+0.01,25,1.2825575219982903,C:\Users\himan\Desktop\Project_Apex\smoothness_run_20261014_104155_382865\lambda_0.01\weights.pt
+1.0,29,1.3791369435813865,C:\Users\himan\Desktop\Project_Apex\smoothness_run_20261014_104155_382865\lambda_1\weights.pt
