@@ -21,6 +21,15 @@ def receptive_field_points(model):
     return field
 
 
+def fraction_to_meters(fraction, left_m, right_m, normalization):
+    """Use the target convention belonging to this model, including old models."""
+    if normalization == 'side_width':
+        return np.asarray(fraction) * np.where(np.asarray(fraction) > 0, left_m, right_m)
+    if normalization == 'total_width':
+        return np.asarray(fraction) * (np.asarray(left_m) + np.asarray(right_m))
+    raise ValueError(f'Unknown output normalization: {normalization}')
+
+
 def boundary_counts(offset_m, left_m, right_m):
     """Touching a boundary is allowed; positive offset points left."""
     offset_m, left_m, right_m = map(np.asarray, (offset_m, left_m, right_m))
@@ -47,13 +56,18 @@ def evaluate_model(model, laps, names):
             fraction = model(torch.as_tensor(lap['x'], device=device).unsqueeze(0))[0].cpu().numpy()
             left = frame['w_tr_left_m'].to_numpy()
             right = frame['w_tr_right_m'].to_numpy()
-            # Step 1 uses signed_offset / TOTAL width (no tanh yet).
-            offset_m = fraction * (left + right)
+            normalization = getattr(model, 'output_normalization', 'total_width')
+            offset_m = fraction_to_meters(fraction, left, right, normalization)
             truth_m = frame['signed_offset_m'].to_numpy()
             left_count, right_count = boundary_counts(offset_m, left, right)
+            if normalization == 'side_width':
+                assert np.isfinite(fraction).all() and (np.abs(fraction) <= 1).all()
+                assert left_count + right_count == 0, f'{name}: bounded model left the track'
+            target_fraction = truth_m / (np.where(truth_m > 0, left, right)
+                                        if normalization == 'side_width' else left + right)
             rows.append(dict(
                 track=name, points=len(frame),
-                fraction_mae=float(np.abs(fraction - lap['y']).mean()),
+                fraction_mae=float(np.abs(fraction - target_fraction).mean()),
                 model_mae_m=float(np.abs(offset_m - truth_m).mean()),
                 zero_offset_mae_m=float(np.abs(truth_m).mean()),
                 left_violations=left_count, right_violations=right_count,

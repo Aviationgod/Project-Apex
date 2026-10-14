@@ -2,7 +2,8 @@
 
 Run: python train_extended_dilated.py
 Creates a NEW timestamped output folder; never overwrites existing artifacts.
-Keeps the Step 1 data split, target, 300-point supervised window, and optimizer.
+Keeps the Step 1 data split, 300-point supervised window, and optimizer.
+Uses tanh with signed side-width targets and side-width meter conversion.
 """
 from pathlib import Path
 from datetime import datetime
@@ -30,8 +31,9 @@ class ExtendedDilatedModel(nn.Module):
     context = 128
     receptive_field = 257
 
-    def __init__(self, in_channels):
+    def __init__(self, in_channels, bounded=True):
         super().__init__()
+        self.output_normalization = 'side_width' if bounded else 'total_width'
         self.conv_block = nn.Sequential(
             nn.Conv1d(in_channels, 32, 5, padding=2, dilation=1, padding_mode='circular'),
             nn.BatchNorm1d(32), nn.GELU(), nn.Dropout(0.2),
@@ -48,6 +50,8 @@ class ExtendedDilatedModel(nn.Module):
             nn.BatchNorm1d(32), nn.GELU(), nn.Dropout(0.2),
             nn.Conv1d(32, 1, 5, padding=2, dilation=1, padding_mode='circular'),
         )
+        # Identity is only for loading and plotting the prior unbounded checkpoint.
+        self.output_activation = nn.Tanh() if bounded else nn.Identity()
 
     def forward(self, x):
         n = x.shape[1]
@@ -55,7 +59,7 @@ class ExtendedDilatedModel(nn.Module):
             raise ValueError('A lap must contain at least one point')
         if n < self.receptive_field:
             x = x.repeat(1, math.ceil(self.receptive_field / n), 1)
-        return self.conv_block(x.transpose(1, 2)).squeeze(1)[:, :n]
+        return self.output_activation(self.conv_block(x.transpose(1, 2))).squeeze(1)[:, :n]
 
 
 def prepare_laps():
@@ -66,7 +70,10 @@ def prepare_laps():
     assert (raw[['w_tr_left_m', 'w_tr_right_m']] > 0).all().all()
     assert set(TEST_TRACKS) <= set(raw.track_name)
     raw['total_width'] = raw['w_tr_left_m'] + raw['w_tr_right_m']
-    raw['offset_percentage'] = raw['signed_offset_m'] / raw['total_width']
+    target_width = np.where(raw['signed_offset_m'] > 0, raw['w_tr_left_m'], raw['w_tr_right_m'])
+    raw['offset_percentage'] = raw['signed_offset_m'] / target_width
+    # Keep the supplied ground truth unchanged, even if a target is outside.
+    print('Ground-truth points outside supplied widths:', int((raw.offset_percentage.abs() > 1).sum()))
     candidates = sorted(set(raw.track_name) - set(TEST_TRACKS))
     assert len(candidates) >= 2
     shuffled = np.random.default_rng(SEED).permutation(candidates)
@@ -145,20 +152,26 @@ def main():
     model.eval()
     print(f'Restored epoch {best_epoch}; validation fraction MAE={best_val:.6f}')
     results = evaluate_model(model, laps, TEST_TRACKS)
-    print_report(results, model, 'EXTENDED model (retrained)')
-    output = ROOT / ('extended_run_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+    assert (results['violations'] == 0).all(), 'Every test track must have zero violations'
+    print_report(results, model, 'BOUNDED EXTENDED model (retrained)')
+    print('PASS: boundary violations are exactly zero on every test track.')
+    output = ROOT / ('bounded_run_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
     output.mkdir(exist_ok=False)
     results.to_csv(output / 'test_metrics.csv', index=False, mode='x')
     pd.DataFrame(history).to_csv(output / 'training_history.csv', index=False, mode='x')
     metadata = dict(seed=SEED, features=FEATURES, train_tracks=training, validation_tracks=validation,
                     test_tracks=TEST_TRACKS, best_epoch=best_epoch, best_validation_fraction_mae=best_val,
-                    receptive_field_points=257, context_points=128, target='signed_offset_m / total_width',
+                    receptive_field_points=257, context_points=128,
+                    target='signed_offset_m / (w_left if signed_offset_m > 0 else w_right)',
+                    output_activation='tanh', output_normalization='side_width',
                     scaler_mean=scaler.mean_.tolist(), scaler_scale=scaler.scale_.tolist(),
                     torch_version=str(torch.__version__))
     with (output / 'metadata.json').open('x') as f:
         json.dump(metadata, f, indent=2)
     with (output / 'best_extended_weights.pt').open('xb') as f:
         torch.save({k: v.detach().cpu() for k, v in model.state_dict().items()}, f)
+    from plot_austin_boundaries import plot_austin_comparison
+    plot_austin_comparison(model, laps, output, scaler)
     print('New artifacts:', output)
 
 
