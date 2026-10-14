@@ -1,0 +1,4 @@
+{
+  "best_mu": 0.0,
+  "criterion": "lowest mean validation MAE over five seeds, each epoch chosen by validation MAE"
+}

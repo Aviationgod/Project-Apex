@@ -1,0 +1,7 @@
+{
+  "mu": 10.0,
+  "seed": 4,
+  "best_epoch": 1,
+  "validation_mae_m": 4.038376969671079,
+  "weights_path": "C:\\Users\\himan\\Desktop\\Project_Apex\\curvature_run_20261014_152547_762774\\mu_10_seed_4\\weights.pt"
+}

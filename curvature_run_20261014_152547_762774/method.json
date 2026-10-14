@@ -1,0 +1,93 @@
+{
+  "mus": [
+    0.0,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "lambda_value": 0,
+  "train_tracks": [
+    "BrandsHatch",
+    "Budapest",
+    "Catalunya",
+    "Hockenheim",
+    "IMS",
+    "Melbourne",
+    "MexicoCity",
+    "Montreal",
+    "MoscowRaceway",
+    "Norisring",
+    "Oschersleben",
+    "SaoPaulo",
+    "Sepang",
+    "Shanghai",
+    "Spielberg",
+    "Suzuka",
+    "YasMarina"
+  ],
+  "validation_tracks": [
+    "Nuerburgring",
+    "Sakhir",
+    "Sochi",
+    "Spa",
+    "Zandvoort"
+  ],
+  "test_tracks": [
+    "Austin",
+    "Monza",
+    "Silverstone"
+  ],
+  "scaling": {
+    "reference_seed": 12345,
+    "training_reference_l1": 0.6954434149470592,
+    "training_reference_curvature_mse": 0.03948278738990967,
+    "curvature_multiplier": 17.613837849877555,
+    "formula": "L1_fraction + mu * curvature_multiplier * mean((k_pred-k_opt_aligned)^2)",
+    "calibration": "Point-weighted training-only magnitudes from one discarded untrained model in train mode"
+  },
+  "curvature": "nonuniform centered first and second differences, circular",
+  "alignment": "native optimal curvature interpolated at matching ordered centerline station",
+  "selection": "lowest mean validation MAE over five seeds, each epoch chosen by validation MAE",
+  "overall_geometry": "max curvature across tracks; sum integrals and lap times across tracks",
+  "standard_deviation_ddof": 1,
+  "epochs_max": 30,
+  "patience": 5,
+  "features": [
+    "w_tr_right_m",
+    "w_tr_left_m",
+    "signed_curvature",
+    "lookahead_50m",
+    "lookahead_100m",
+    "lookahead_150m",
+    "delta_curve_100_50",
+    "delta_curve_150_100"
+  ],
+  "scaler_mean": [
+    5.961264798118385,
+    5.974484515876126,
+    -0.0004976715890139278,
+    -0.0004980015645221038,
+    -0.0004979705845313028,
+    -0.0004972751107693632,
+    3.0979990801054146e-08,
+    6.954737619395757e-07
+  ],
+  "scaler_scale": [
+    1.1832556319264411,
+    1.1527558366805446,
+    0.012607115190216083,
+    0.009475268534033379,
+    0.007637655901170234,
+    0.006525700671945631,
+    0.005622142196875191,
+    0.0036547836655827426
+  ],
+  "torch_version": "2.13.0+cpu"
+}
