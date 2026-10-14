@@ -1,0 +1,10 @@
+
+CURRENT model (no retraining)
+Convolutional receptive field: 65 points
+      track  points  fraction_mae  model_mae_m  zero_offset_mae_m  left_violations  right_violations  violations
+     Austin    1102      0.194645     2.755008           4.805503               31               181         212
+      Monza    1159      0.207411     1.923128           3.260602                1                36          37
+Silverstone    1178      0.162090     2.271196           4.719100               82               143         225
+Point-weighted model_mae_m: 2.308925 m
+Point-weighted zero_offset_mae_m: 4.255249 m
+Total boundary violations: 474 / 3439 (13.783%)

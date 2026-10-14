@@ -1,0 +1,70 @@
+{
+  "seed": 42,
+  "features": [
+    "w_tr_right_m",
+    "w_tr_left_m",
+    "signed_curvature",
+    "lookahead_50m",
+    "lookahead_100m",
+    "lookahead_150m",
+    "delta_curve_100_50",
+    "delta_curve_150_100"
+  ],
+  "train_tracks": [
+    "BrandsHatch",
+    "Budapest",
+    "Catalunya",
+    "Hockenheim",
+    "IMS",
+    "Melbourne",
+    "MexicoCity",
+    "Montreal",
+    "MoscowRaceway",
+    "Norisring",
+    "Oschersleben",
+    "SaoPaulo",
+    "Sepang",
+    "Shanghai",
+    "Spielberg",
+    "Suzuka",
+    "YasMarina"
+  ],
+  "validation_tracks": [
+    "Nuerburgring",
+    "Sakhir",
+    "Sochi",
+    "Spa",
+    "Zandvoort"
+  ],
+  "test_tracks": [
+    "Austin",
+    "Monza",
+    "Silverstone"
+  ],
+  "best_epoch": 30,
+  "best_validation_fraction_mae": 0.14980601654652542,
+  "receptive_field_points": 257,
+  "context_points": 128,
+  "target": "signed_offset_m / total_width",
+  "scaler_mean": [
+    5.961264798118385,
+    5.974484515876126,
+    -0.0004976715890139278,
+    -0.0004980015645221038,
+    -0.0004979705845313028,
+    -0.0004972751107693632,
+    3.0979990801054146e-08,
+    6.954737619395757e-07
+  ],
+  "scaler_scale": [
+    1.1832556319264411,
+    1.1527558366805446,
+    0.012607115190216083,
+    0.009475268534033379,
+    0.007637655901170234,
+    0.006525700671945631,
+    0.005622142196875191,
+    0.0036547836655827426
+  ],
+  "torch_version": "2.13.0+cpu"
+}
