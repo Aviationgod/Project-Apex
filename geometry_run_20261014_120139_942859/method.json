@@ -1,0 +1,22 @@
+{
+  "checkpoints": "C:\\Users\\himan\\Desktop\\Project_Apex\\seed_comparison_run_20261014_112157_095907",
+  "seed": 0,
+  "retraining": false,
+  "curvature": "signed three-point Menger curvature with circular neighbours",
+  "integral": "sum(kappa_i**2 * (ds_previous + ds_next)/2)",
+  "spacing": "Euclidean consecutive segment lengths from each line native x/y, including closing edge",
+  "lateral_acceleration_mps2": 15,
+  "max_speed_mps": 70,
+  "acceleration_mps2": 8,
+  "braking_mps2": 20,
+  "time": "sum(2*ds_i/(v_i+v_next)); periodic forward/backward speed passes to convergence",
+  "smoothing": {
+    "window": 15,
+    "polynomial_order": 3,
+    "mode": "wrap",
+    "values": "offset meters",
+    "clipping": "[-right_width, left_width] at each centerline point"
+  },
+  "hairpin_source": "C:\\Users\\himan\\Desktop\\Project_Apex\\smoothness_run_20261014_104155_382865\\fixed_hairpin_zoom.json",
+  "optimal_plot_alignment": "Project native optimal samples onto nearest centerline segment; no resampling for table metrics"
+}
