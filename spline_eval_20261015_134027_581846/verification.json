@@ -1,0 +1,7 @@
+{
+  "distance_vs_brute_force": "PASS",
+  "annular_polygon_hole": "PASS",
+  "interpolating_circle_curvature": "PASS",
+  "austin_native_optimal_outside_polygon": 0,
+  "smoothing_circle_note": "sigma .05 moves points <.113m but increases circle max curvature from .0100000 to .0106126; positional tolerance does not bound curvature error"
+}

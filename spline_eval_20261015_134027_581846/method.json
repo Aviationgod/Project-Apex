@@ -1,0 +1,30 @@
+{
+  "sigma_m": 0.05,
+  "smoothing": "s = N * sigma**2; unweighted cubic splprep(per=True)",
+  "selection": "Largest candidate with matched and both directed geometric displacements <=0.3m on all validation native optimal paths",
+  "validation_tracks": [
+    "Nuerburgring",
+    "Sakhir",
+    "Sochi",
+    "Spa",
+    "Zandvoort"
+  ],
+  "candidates": [
+    0.025,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.3,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "resampling": "Uniform spline arc length L/ceil(L/2.5), including closing edge",
+  "geometry": "Unchanged geometry_speed_analysis.geometry_metrics",
+  "geometric_error": "Mean exact distance from processed samples to processed optimal closed polyline; native-reference error also exported",
+  "boundaries": "Original centerline +/- per-side widths * left_normals; Path.contains_points on both closed rings, XOR",
+  "clipping": "Only the previously specified SG preprocessor clips; no post-spline clipping for any path",
+  "retraining": false,
+  "ensemble_source": "C:\\Users\\himan\\Desktop\\Project_Apex\\knot_run_20261014_204912_232130"
+}
