@@ -1,0 +1,85 @@
+{
+  "Ks": [
+    4,
+    8,
+    16
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "lambda_value": 0,
+  "mu": 0,
+  "loss": "fraction L1 only",
+  "train_tracks": [
+    "BrandsHatch",
+    "Budapest",
+    "Catalunya",
+    "Hockenheim",
+    "IMS",
+    "Melbourne",
+    "MexicoCity",
+    "Montreal",
+    "MoscowRaceway",
+    "Norisring",
+    "Oschersleben",
+    "SaoPaulo",
+    "Sepang",
+    "Shanghai",
+    "Spielberg",
+    "Suzuka",
+    "YasMarina"
+  ],
+  "validation_tracks": [
+    "Nuerburgring",
+    "Sakhir",
+    "Sochi",
+    "Spa",
+    "Zandvoort"
+  ],
+  "test_tracks": [
+    "Austin",
+    "Monza",
+    "Silverstone"
+  ],
+  "architecture": "unchanged circular dilated convolutions, pooled logits, tanh knots, fixed periodic Catmull-Rom, fraction clamp",
+  "extension_rule": "Continue all five seeds for K if ANY seed sets a record at epoch 30 OR has negative slope in epochs 26-30 and mean(26-30)<mean(21-25)",
+  "epoch_selection": "best point-weighted validation MAE within budget",
+  "K_and_budget_selection": "minimum five-seed mean validation MAE; test evaluated afterward",
+  "curvature": "signed three-point Menger curvature for ALL lines; native x/y and circular spacing",
+  "scaler_mean": [
+    5.961264798118385,
+    5.974484515876126,
+    -0.0004976715890139278,
+    -0.0004980015645221038,
+    -0.0004979705845313028,
+    -0.0004972751107693632,
+    3.0979990801054146e-08,
+    6.954737619395757e-07
+  ],
+  "scaler_scale": [
+    1.1832556319264411,
+    1.1527558366805446,
+    0.012607115190216083,
+    0.009475268534033379,
+    0.007637655901170234,
+    0.006525700671945631,
+    0.005622142196875191,
+    0.0036547836655827426
+  ],
+  "features": [
+    "w_tr_right_m",
+    "w_tr_left_m",
+    "signed_curvature",
+    "lookahead_50m",
+    "lookahead_100m",
+    "lookahead_150m",
+    "delta_curve_100_50",
+    "delta_curve_150_100"
+  ],
+  "overall_geometry": "maximum over three tracks, summed curvature integrals, summed three-lap proxy time",
+  "std": "sample std across seeds; no seed std for deterministic baselines or single ensemble"
+}
