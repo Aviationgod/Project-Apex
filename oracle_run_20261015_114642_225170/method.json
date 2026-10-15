@@ -1,0 +1,24 @@
+{
+  "retraining": false,
+  "ensemble_source": "C:\\Users\\himan\\Desktop\\Project_Apex\\knot_run_20261014_204912_232130",
+  "label_checks": [
+    {
+      "track": "Austin",
+      "maximum_label_reproduction_error_m": 1.7763568394002505e-15
+    },
+    {
+      "track": "Monza",
+      "maximum_label_reproduction_error_m": 8.881784197001252e-16
+    },
+    {
+      "track": "Silverstone",
+      "maximum_label_reproduction_error_m": 8.881784197001252e-16
+    }
+  ],
+  "labels": "Stored signed meter offsets, unmodified and unclipped; notebook nearest discrete point distance with tangent cross-product sign",
+  "reconstruction": "center + left_normals(center) * offset",
+  "geometry": "Unchanged geometry_speed_analysis.geometry_metrics for every path",
+  "smoothing": "Offset meters; Savitzky-Golay window 15, order 3, wrap, then per-point boundary clipping",
+  "diagnostic_differences": "Row i reports distance(i,i+1) and offset[i+1]-offset[i], with wrap-around",
+  "optimal_plot": "Native curvature; indices projected onto centerline only for horizontal alignment"
+}
