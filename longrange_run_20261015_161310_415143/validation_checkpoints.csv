@@ -1,0 +1,11 @@
+setting,K,seed,budget,best_epoch,validation_mae_m,weights_path
+A,4,0,60,57,1.054536804364421,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\A_seed0\best_up_to_60.pt
+B,4,0,60,44,1.3482819574385436,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\B_seed0\best_up_to_60.pt
+A,4,1,60,60,1.0946583387319428,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\A_seed1\best_up_to_60.pt
+B,4,1,60,55,1.2982586706615882,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\B_seed1\best_up_to_60.pt
+A,4,2,60,59,0.9785460544111045,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\A_seed2\best_up_to_60.pt
+B,4,2,60,58,1.2790736576581934,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\B_seed2\best_up_to_60.pt
+A,4,3,60,58,1.0341342738379176,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\A_seed3\best_up_to_60.pt
+B,4,3,60,53,1.2673716341614139,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\B_seed3\best_up_to_60.pt
+A,4,4,60,60,1.0443816933643455,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\A_seed4\best_up_to_60.pt
+B,4,4,60,46,1.427626555814152,C:\Users\himan\Desktop\Project_Apex\longrange_run_20261015_161310_415143\B_seed4\best_up_to_60.pt
