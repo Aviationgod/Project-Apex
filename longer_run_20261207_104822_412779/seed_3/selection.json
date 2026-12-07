@@ -1,0 +1,9 @@
+{
+  "K": 4,
+  "seed": 3,
+  "budget": 200,
+  "best_epoch": 181,
+  "validation_mae_m": 0.9469364066231172,
+  "weights_path": "/content/Project-Apex/longer_run_20261207_104822_412779/seed_3/best_up_to_200.pt",
+  "average_seconds_per_epoch": 0.030906298590000887
+}

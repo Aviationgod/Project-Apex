@@ -1,0 +1,88 @@
+{
+  "train_tracks": [
+    "BrandsHatch",
+    "Budapest",
+    "Catalunya",
+    "Hockenheim",
+    "IMS",
+    "Melbourne",
+    "MexicoCity",
+    "Montreal",
+    "MoscowRaceway",
+    "Norisring",
+    "Oschersleben",
+    "SaoPaulo",
+    "Sepang",
+    "Shanghai",
+    "Spielberg",
+    "Suzuka",
+    "YasMarina"
+  ],
+  "validation_tracks": [
+    "Nuerburgring",
+    "Sakhir",
+    "Sochi",
+    "Spa",
+    "Zandvoort"
+  ],
+  "test_tracks": [
+    "Austin",
+    "Monza",
+    "Silverstone"
+  ],
+  "features": [
+    "w_tr_right_m",
+    "w_tr_left_m",
+    "signed_curvature",
+    "lookahead_50m",
+    "lookahead_100m",
+    "lookahead_150m",
+    "delta_curve_100_50",
+    "delta_curve_150_100"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "epochs": 200,
+  "K": 4,
+  "source_method": "/content/Project-Apex/knot_run_20261014_204912_232130/method.json",
+  "checkpoint": "Best point-weighted validation meter MAE across all 200 epochs; no early stopping",
+  "scaler_mean": [
+    5.9612647981183855,
+    5.974484515876126,
+    -0.0004976715890139278,
+    -0.0004980015645221038,
+    -0.0004979705845313027,
+    -0.0004972751107693632,
+    3.097999080105369e-08,
+    6.954737619395773e-07
+  ],
+  "scaler_scale": [
+    1.183255631926441,
+    1.1527558366805446,
+    0.012607115190216081,
+    0.009475268534033379,
+    0.007637655901170234,
+    0.006525700671945631,
+    0.00562214219687519,
+    0.003654783665582742
+  ],
+  "source_hashes": {
+    "ProjectApex.ipynb": "78866959370d9227e577a3187f178a0ed0c4d78b1ed3e780e1f8aef5561d3507",
+    "pipeline.py": "88df9c87502f33a42a1352c3a238220781df0c63777c35d7a0035259c3d5c479",
+    "knot_output_experiment.py": "266822914f6f18faf8652fb6878f7c95cf5906ceb72da4bba4943aae949bbe46",
+    "train_longrange.py": "ed8904024178fa59ff78f2d88345be348fc2ce226d9af357a6dcb782dbc37697",
+    "periodic_knot_model.py": "9412d20df2374ad6b46ae6d9640a0352223501cc1efc5483471797bd97fef716",
+    "spline_path_evaluation.py": "b657ad6dae3e31b87f74a263767c6e686f3a8cd6d3260e982e34106fef9d9355"
+  },
+  "timing": "Training iteration through validation; excludes checkpoint bookkeeping",
+  "old_60_epoch": {
+    "single_mean_m": 1.467,
+    "single_std_m": 0.173,
+    "ensemble_m": 1.365
+  }
+}
