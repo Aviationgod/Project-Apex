@@ -1,0 +1,519 @@
+{
+  "source_split": "/content/Project-Apex/knot_run_20261014_204912_232130/method.json",
+  "split": {
+    "Ks": [
+      4,
+      8,
+      16
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "lambda_value": 0,
+    "mu": 0,
+    "loss": "fraction L1 only",
+    "train_tracks": [
+      "BrandsHatch",
+      "Budapest",
+      "Catalunya",
+      "Hockenheim",
+      "IMS",
+      "Melbourne",
+      "MexicoCity",
+      "Montreal",
+      "MoscowRaceway",
+      "Norisring",
+      "Oschersleben",
+      "SaoPaulo",
+      "Sepang",
+      "Shanghai",
+      "Spielberg",
+      "Suzuka",
+      "YasMarina"
+    ],
+    "validation_tracks": [
+      "Nuerburgring",
+      "Sakhir",
+      "Sochi",
+      "Spa",
+      "Zandvoort"
+    ],
+    "test_tracks": [
+      "Austin",
+      "Monza",
+      "Silverstone"
+    ],
+    "architecture": "unchanged circular dilated convolutions, pooled logits, tanh knots, fixed periodic Catmull-Rom, fraction clamp",
+    "extension_rule": "Continue all five seeds for K if ANY seed sets a record at epoch 30 OR has negative slope in epochs 26-30 and mean(26-30)<mean(21-25)",
+    "epoch_selection": "best point-weighted validation MAE within budget",
+    "K_and_budget_selection": "minimum five-seed mean validation MAE; test evaluated afterward",
+    "curvature": "signed three-point Menger curvature for ALL lines; native x/y and circular spacing",
+    "scaler_mean": [
+      5.961264798118385,
+      5.974484515876126,
+      -0.0004976715890139278,
+      -0.0004980015645221038,
+      -0.0004979705845313028,
+      -0.0004972751107693632,
+      3.0979990801054146e-08,
+      6.954737619395757e-07
+    ],
+    "scaler_scale": [
+      1.1832556319264411,
+      1.1527558366805446,
+      0.012607115190216083,
+      0.009475268534033379,
+      0.007637655901170234,
+      0.006525700671945631,
+      0.005622142196875191,
+      0.0036547836655827426
+    ],
+    "features": [
+      "w_tr_right_m",
+      "w_tr_left_m",
+      "signed_curvature",
+      "lookahead_50m",
+      "lookahead_100m",
+      "lookahead_150m",
+      "delta_curve_100_50",
+      "delta_curve_150_100"
+    ],
+    "overall_geometry": "maximum over three tracks, summed curvature integrals, summed three-lap proxy time",
+    "std": "sample std across seeds; no seed std for deterministic baselines or single ensemble"
+  },
+  "augmented_training_names": [
+    "BrandsHatch",
+    "BrandsHatch__mirror",
+    "BrandsHatch__reverse",
+    "BrandsHatch__mirror_reverse",
+    "Budapest",
+    "Budapest__mirror",
+    "Budapest__reverse",
+    "Budapest__mirror_reverse",
+    "Catalunya",
+    "Catalunya__mirror",
+    "Catalunya__reverse",
+    "Catalunya__mirror_reverse",
+    "Hockenheim",
+    "Hockenheim__mirror",
+    "Hockenheim__reverse",
+    "Hockenheim__mirror_reverse",
+    "IMS",
+    "IMS__mirror",
+    "IMS__reverse",
+    "IMS__mirror_reverse",
+    "Melbourne",
+    "Melbourne__mirror",
+    "Melbourne__reverse",
+    "Melbourne__mirror_reverse",
+    "MexicoCity",
+    "MexicoCity__mirror",
+    "MexicoCity__reverse",
+    "MexicoCity__mirror_reverse",
+    "Montreal",
+    "Montreal__mirror",
+    "Montreal__reverse",
+    "Montreal__mirror_reverse",
+    "MoscowRaceway",
+    "MoscowRaceway__mirror",
+    "MoscowRaceway__reverse",
+    "MoscowRaceway__mirror_reverse",
+    "Norisring",
+    "Norisring__mirror",
+    "Norisring__reverse",
+    "Norisring__mirror_reverse",
+    "Oschersleben",
+    "Oschersleben__mirror",
+    "Oschersleben__reverse",
+    "Oschersleben__mirror_reverse",
+    "SaoPaulo",
+    "SaoPaulo__mirror",
+    "SaoPaulo__reverse",
+    "SaoPaulo__mirror_reverse",
+    "Sepang",
+    "Sepang__mirror",
+    "Sepang__reverse",
+    "Sepang__mirror_reverse",
+    "Shanghai",
+    "Shanghai__mirror",
+    "Shanghai__reverse",
+    "Shanghai__mirror_reverse",
+    "Spielberg",
+    "Spielberg__mirror",
+    "Spielberg__reverse",
+    "Spielberg__mirror_reverse",
+    "Suzuka",
+    "Suzuka__mirror",
+    "Suzuka__reverse",
+    "Suzuka__mirror_reverse",
+    "YasMarina",
+    "YasMarina__mirror",
+    "YasMarina__reverse",
+    "YasMarina__mirror_reverse"
+  ],
+  "features": [
+    "w_tr_right_m",
+    "w_tr_left_m",
+    "signed_curvature",
+    "lookahead_50m",
+    "lookahead_100m",
+    "lookahead_150m",
+    "delta_curve_100_50",
+    "delta_curve_150_100"
+  ],
+  "epochs": 200,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "K": 4,
+  "scaler_mean": [
+    5.967874656997256,
+    5.967874656997256,
+    3.0827439269939337e-19,
+    4.896122707578601e-19,
+    6.709501488163268e-19,
+    9.248231780981801e-19,
+    -1.8247123979633212e-19,
+    -3.2074137181591297e-19
+  ],
+  "scaler_scale": [
+    1.168123985276285,
+    1.168123985276285,
+    0.012616934272234644,
+    0.009493400987305745,
+    0.00765499096860033,
+    0.006545200634213469,
+    0.005633799197616906,
+    0.003657619518162157
+  ],
+  "augmentation_checks": [
+    {
+      "track": "BrandsHatch",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.5371250140295436,
+      "original_oracle_mean_m": 0.5371250140295436
+    },
+    {
+      "track": "BrandsHatch",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.5371250140295436,
+      "original_oracle_mean_m": 0.5371250140295436
+    },
+    {
+      "track": "BrandsHatch",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.5371250140295436,
+      "original_oracle_mean_m": 0.5371250140295436
+    },
+    {
+      "track": "Budapest",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.28272427883507995,
+      "original_oracle_mean_m": 0.2827242788350799
+    },
+    {
+      "track": "Budapest",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.28272427883508,
+      "original_oracle_mean_m": 0.2827242788350799
+    },
+    {
+      "track": "Budapest",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.28272427883508,
+      "original_oracle_mean_m": 0.2827242788350799
+    },
+    {
+      "track": "Catalunya",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.2669481460570812,
+      "original_oracle_mean_m": 0.26694814605708117
+    },
+    {
+      "track": "Catalunya",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.2669481460570812,
+      "original_oracle_mean_m": 0.26694814605708117
+    },
+    {
+      "track": "Catalunya",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.2669481460570812,
+      "original_oracle_mean_m": 0.26694814605708117
+    },
+    {
+      "track": "Hockenheim",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.34302085732327114,
+      "original_oracle_mean_m": 0.3430208573232711
+    },
+    {
+      "track": "Hockenheim",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.3430208573232711,
+      "original_oracle_mean_m": 0.3430208573232711
+    },
+    {
+      "track": "Hockenheim",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.3430208573232711,
+      "original_oracle_mean_m": 0.3430208573232711
+    },
+    {
+      "track": "IMS",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.1533792680154712,
+      "original_oracle_mean_m": 0.1533792680154712
+    },
+    {
+      "track": "IMS",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.1533792680154712,
+      "original_oracle_mean_m": 0.1533792680154712
+    },
+    {
+      "track": "IMS",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.1533792680154712,
+      "original_oracle_mean_m": 0.1533792680154712
+    },
+    {
+      "track": "Melbourne",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.30744440059146516,
+      "original_oracle_mean_m": 0.30744440059146516
+    },
+    {
+      "track": "Melbourne",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.3074444005914652,
+      "original_oracle_mean_m": 0.30744440059146516
+    },
+    {
+      "track": "Melbourne",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.3074444005914652,
+      "original_oracle_mean_m": 0.30744440059146516
+    },
+    {
+      "track": "MexicoCity",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.3348630518470868,
+      "original_oracle_mean_m": 0.3348630518470868
+    },
+    {
+      "track": "MexicoCity",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.3348630518470868,
+      "original_oracle_mean_m": 0.3348630518470868
+    },
+    {
+      "track": "MexicoCity",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.3348630518470868,
+      "original_oracle_mean_m": 0.3348630518470868
+    },
+    {
+      "track": "Montreal",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.25006509411994937,
+      "original_oracle_mean_m": 0.25006509411994937
+    },
+    {
+      "track": "Montreal",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.25006509411994937,
+      "original_oracle_mean_m": 0.25006509411994937
+    },
+    {
+      "track": "Montreal",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.25006509411994937,
+      "original_oracle_mean_m": 0.25006509411994937
+    },
+    {
+      "track": "MoscowRaceway",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.24137154708195485,
+      "original_oracle_mean_m": 0.24137154708195485
+    },
+    {
+      "track": "MoscowRaceway",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.24137154708195485,
+      "original_oracle_mean_m": 0.24137154708195485
+    },
+    {
+      "track": "MoscowRaceway",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.24137154708195485,
+      "original_oracle_mean_m": 0.24137154708195485
+    },
+    {
+      "track": "Norisring",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.3174605386072067,
+      "original_oracle_mean_m": 0.3174605386072067
+    },
+    {
+      "track": "Norisring",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.3174605386072067,
+      "original_oracle_mean_m": 0.3174605386072067
+    },
+    {
+      "track": "Norisring",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.3174605386072067,
+      "original_oracle_mean_m": 0.3174605386072067
+    },
+    {
+      "track": "Oschersleben",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.19202788267222393,
+      "original_oracle_mean_m": 0.19202788267222395
+    },
+    {
+      "track": "Oschersleben",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.19202788267222393,
+      "original_oracle_mean_m": 0.19202788267222395
+    },
+    {
+      "track": "Oschersleben",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.19202788267222393,
+      "original_oracle_mean_m": 0.19202788267222395
+    },
+    {
+      "track": "SaoPaulo",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.27723038900937863,
+      "original_oracle_mean_m": 0.27723038900937863
+    },
+    {
+      "track": "SaoPaulo",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.2772303890093786,
+      "original_oracle_mean_m": 0.27723038900937863
+    },
+    {
+      "track": "SaoPaulo",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.2772303890093786,
+      "original_oracle_mean_m": 0.27723038900937863
+    },
+    {
+      "track": "Sepang",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.1915583459083159,
+      "original_oracle_mean_m": 0.191558345908316
+    },
+    {
+      "track": "Sepang",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.19155834590831594,
+      "original_oracle_mean_m": 0.191558345908316
+    },
+    {
+      "track": "Sepang",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.19155834590831594,
+      "original_oracle_mean_m": 0.191558345908316
+    },
+    {
+      "track": "Shanghai",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.18878292545788652,
+      "original_oracle_mean_m": 0.18878292545788655
+    },
+    {
+      "track": "Shanghai",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.18878292545788655,
+      "original_oracle_mean_m": 0.18878292545788655
+    },
+    {
+      "track": "Shanghai",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.18878292545788655,
+      "original_oracle_mean_m": 0.18878292545788655
+    },
+    {
+      "track": "Spielberg",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.17389215174277517,
+      "original_oracle_mean_m": 0.17389215174277517
+    },
+    {
+      "track": "Spielberg",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.17389215174277517,
+      "original_oracle_mean_m": 0.17389215174277517
+    },
+    {
+      "track": "Spielberg",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.17389215174277517,
+      "original_oracle_mean_m": 0.17389215174277517
+    },
+    {
+      "track": "Suzuka",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.4276687789627648,
+      "original_oracle_mean_m": 0.42766877896276484
+    },
+    {
+      "track": "Suzuka",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.4276687789627648,
+      "original_oracle_mean_m": 0.42766877896276484
+    },
+    {
+      "track": "Suzuka",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.4276687789627648,
+      "original_oracle_mean_m": 0.42766877896276484
+    },
+    {
+      "track": "YasMarina",
+      "variant": "mirror",
+      "oracle_mean_distance_m": 0.3249457168201413,
+      "original_oracle_mean_m": 0.3249457168201413
+    },
+    {
+      "track": "YasMarina",
+      "variant": "reverse",
+      "oracle_mean_distance_m": 0.3249457168201413,
+      "original_oracle_mean_m": 0.3249457168201413
+    },
+    {
+      "track": "YasMarina",
+      "variant": "mirror_reverse",
+      "oracle_mean_distance_m": 0.3249457168201413,
+      "original_oracle_mean_m": 0.3249457168201413
+    }
+  ],
+  "source_hashes": {
+    "ProjectApex.ipynb": "78866959370d9227e577a3187f178a0ed0c4d78b1ed3e780e1f8aef5561d3507",
+    "pipeline.py": "88df9c87502f33a42a1352c3a238220781df0c63777c35d7a0035259c3d5c479",
+    "knot_output_experiment.py": "266822914f6f18faf8652fb6878f7c95cf5906ceb72da4bba4943aae949bbe46",
+    "train_longrange.py": "ed8904024178fa59ff78f2d88345be348fc2ce226d9af357a6dcb782dbc37697",
+    "train_longer.py": "9c8dfa62ead00d44f2f81963f7d73d7bcda132a87ade7ecb6e9d364bb994b762"
+  },
+  "old_200_epoch": {
+    "mean": 1.327,
+    "std": 0.112,
+    "ensemble": 1.242,
+    "validation_approx": 0.966
+  },
+  "note": "Four times the training windows per epoch; 200 augmented epochs entail approximately four times the optimizer steps of unaugmented epochs"
+}
