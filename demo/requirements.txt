@@ -2,7 +2,7 @@
 # python -m pip install -r demo/requirements.txt
 # CPU-only torch wheels; other packages use the default PyPI index.
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.5.1+cpu
+torch==2.9.1+cpu
 streamlit
 numpy
 pandas
