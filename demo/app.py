@@ -30,7 +30,6 @@ else:
     if upload:
         try:
             original=validate(pd.read_csv(upload))
-            for message in range_warnings(original,lengths_cached()): st.warning(message)
             frame=resample(original)
         except (ValueError,TypeError,pd.errors.ParserError) as exc:
             st.error(str(exc)); st.stop()
