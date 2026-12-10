@@ -67,7 +67,7 @@ def order_loop(skel):
     return pts[order], n
 
 
-def smooth_resample(pts, length_m, spacing_m=5.0, sigma_px=2.0):
+def smooth_resample(pts, length_m, spacing_m=5.0, *, sigma_px):
     x, y = pts[:, 0], -pts[:, 1]  # image rows grow downward; flip so the shape looks the same
     closed = np.vstack([np.c_[x, y], [x[0], y[0]]])
     tck, _u = splprep(closed.T, k=3, per=True, s=len(x) * sigma_px ** 2)
@@ -98,24 +98,35 @@ def main():
     p.add_argument('--width', type=float, default=7.0, help='width per side in metres (assumed)')
     p.add_argument('--out', default='my_track.csv')
     p.add_argument('--preview', default='track_preview.png')
-    p.add_argument('--clockwise-flip', action='store_true', help='reverse the driving direction')
+    p.add_argument('--reverse', action='store_true', help='reverse the driving direction')
     args = p.parse_args()
 
     gray = cv2.imread(args.image, cv2.IMREAD_GRAYSCALE)
     assert gray is not None, 'could not read image'
     mask, skel = thin_loop(gray)
+    if not skel.any():
+        p.error("No skeleton pixels found; cannot extract a closed track.")
     pts, n_skel = order_loop(skel)
     coverage = len(pts) / n_skel
-    xy, scale, px_len = smooth_resample(pts, args.length)
-    if args.clockwise_flip:
+    if coverage < 0.99:
+        p.error(f"Ordered only {len(pts)} of {n_skel} skeleton pixels ({coverage:.2%}); "
+                "at least 99% is required. Check the image for gaps or branches.")
+    # Preserve relative smoothing across image resolutions: 2 px at 1000 px.
+    sigma_px = 0.002 * max(gray.shape)
+    xy, scale, px_len = smooth_resample(pts, args.length, sigma_px=sigma_px)
+    if args.reverse:
         xy = xy[::-1]
     spacing = args.length / len(xy)
     radius = 1.0 / np.maximum(np.abs(curvature_stats(xy)), 1e-9)
+    if float(radius.min()) < 1.5 * args.width:
+        print(f"WARNING: Tightest corner radius {float(radius.min()):.2f} m is below "
+              f"1.5 times the half-width ({1.5 * args.width:.2f} m); "
+              "the assumed track width may be too large for this corner.")
 
     # Diagnostics that matter for the model and for the track widths
     report = dict(
         skeleton_pixels=n_skel, ordered_pixels=len(pts), ordered_fraction=round(coverage, 4),
-        metres_per_pixel=round(scale, 3), lap_length_m=round(args.length, 1), points=len(xy),
+        metres_per_pixel=round(float(scale), 3), lap_length_m=round(args.length, 1), points=len(xy),
         spacing_m=round(spacing, 2), min_radius_m=round(float(radius.min()), 1),
         p5_radius_m=round(float(np.percentile(radius, 5)), 1),
     )
