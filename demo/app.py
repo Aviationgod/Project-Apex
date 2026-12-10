@@ -15,10 +15,29 @@ def clear_results():
     st.session_state.pop('raceline_result', None)
 
 
+def needs_direction_reverse(pts, direction):
+    if direction not in ('Clockwise', 'Anticlockwise'):
+        raise ValueError('Choose Clockwise or Anticlockwise.')
+    # Center first to avoid cancellation from a large image-coordinate origin.
+    centered = pts - pts.mean(axis=0)
+    following = np.roll(centered, -1, axis=0)
+    area_twice = np.sum(centered[:, 0] * following[:, 1]
+                        - following[:, 0] * centered[:, 1])
+    if not np.isfinite(area_twice) or area_twice == 0:
+        raise ValueError('The traced loop has no clear signed area; driving direction cannot be determined.')
+    # Positive shoelace area is CLOCKWISE when image y increases downward.
+    return bool((area_twice > 0) != (direction == 'Clockwise'))
+
+
 @st.cache_data(show_spinner=False)
-def image_track(data, lap_km, width_m, reverse):
+def image_track(data, lap_km, width_m, direction):
     gray = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
-    frame, pts, report, warnings = extract_track(gray, lap_km * 1000, width_m, reverse)
+    frame, pts, report, warnings = extract_track(gray, lap_km * 1000, width_m, reverse=False)
+    if needs_direction_reverse(pts, direction):
+        pts = pts[::-1].copy()
+        frame = frame.iloc[::-1].reset_index(drop=True)
+        # Reversing swaps left/right; image extraction currently gives equal widths.
+        frame[['w_tr_left_m', 'w_tr_right_m']] = frame[['w_tr_right_m', 'w_tr_left_m']].to_numpy()
     return gray, pts, resample(validate(frame)), report, warnings
 
 
@@ -54,10 +73,11 @@ else:
     upload=st.file_uploader('Upload track image',type=['png','jpg','jpeg'],on_change=clear_results)
     lap_km=st.number_input('Lap length (km)',min_value=0.5,value=4.5,step=0.1,on_change=clear_results)
     width_m=st.number_input('Width per side (m)',min_value=0.1,value=7.0,step=0.1,on_change=clear_results)
-    reverse=st.checkbox('Reverse direction',on_change=clear_results)
+    direction=st.radio('Driving direction',['Clockwise','Anticlockwise'],index=0,
+                       help='As seen in the uploaded image.',on_change=clear_results)
     if upload:
         try:
-            gray,pts,frame,report,warnings=image_track(upload.getvalue(),lap_km,width_m,reverse)
+            gray,pts,frame,report,warnings=image_track(upload.getvalue(),lap_km,width_m,direction)
         except Exception as exc:
             clear_results()
             st.error(f'Image extraction failed: {exc}'); st.stop()
