@@ -2,6 +2,8 @@
 
 Apex is a neural network that predicts the racing line for a track it has never seen. It is trained as a fast surrogate for a minimum-curvature optimizer: give it a track's centerline and widths, and it outputs how far left or right of the centerline the optimal line sits at every point.
 
+https://predictraceline.streamlit.app
+
 **v1 result (3 held-out real tracks: Austin, Monza, Silverstone):**
 
 | Model | Test MAE (m) |
@@ -11,6 +13,14 @@ Apex is a neural network that predicts the racing line for a track it has never 
 | Same, 200 epochs, 5 seeds | 1.351 ± 0.110 |
 | **Same + mirror/reverse augmentation, 200 epochs, 5 seeds** | **0.787 ± 0.032** |
 | **Same, 5-seed ensemble** | **0.719** |
+
+![alt text](image.png)
+![alt text](image-1.png)
+![alt text](image-2.png)
+
+## Model tested on a custom track
+
+![alt text](image-3.png)
 
 MAE is the mean absolute lateral error in metres against the optimizer's line. ± is the standard deviation across 5 training seeds. All settings were chosen on separate validation tracks. The test tracks were scored only after all checkpoints were locked.
 
@@ -50,3 +60,4 @@ TODO before publishing: add the exact data setup (where `master_df_clean_checkpo
 ## Related Work
 
 - S. Garlick and A. Bradley, "Real-Time Optimal Trajectory Planning for Autonomous Vehicles and Lap Time Simulation Using Machine Learning", Vehicle System Dynamics 60(12), 2021, pp. 4269-4289 (arXiv:2102.02315).
+
