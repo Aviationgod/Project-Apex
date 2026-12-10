@@ -9,3 +9,6 @@ pandas
 scipy
 scikit-learn
 matplotlib
+
+opencv-python-headless
+scikit-image

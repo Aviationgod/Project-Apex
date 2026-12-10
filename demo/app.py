@@ -1,47 +1,88 @@
 """Run from the project root: python -m streamlit run demo/app.py"""
 import sys
 sys.dont_write_bytecode=True
+import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
 from inference import (ROOT,bundled,load_models,predict,resample,validate,normal,
                        polyline_distance,training_length_range,range_warnings,length)
+from tools.extract_track import extract_track
+
+
+def clear_results():
+    st.session_state.pop('raceline_result', None)
+
+
+@st.cache_data(show_spinner=False)
+def image_track(data, lap_km, width_m, reverse):
+    gray = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), cv2.IMREAD_GRAYSCALE)
+    frame, pts, report, warnings = extract_track(gray, lap_km * 1000, width_m, reverse)
+    return gray, pts, resample(validate(frame)), report, warnings
+
+
 st.set_page_config(page_title='Project Apex — v1',layout='wide')
 st.title('Project Apex — racing-line predictor')
 st.write('v1 · augmented K=4 model · five-seed ensemble · inference only')
 st.caption('This is a learned surrogate for a minimum-curvature optimizer, with no vehicle model. It does not simulate speed, grip or vehicle dynamics.')
 models_cached=st.cache_resource(load_models)
 lengths_cached=st.cache_data(training_length_range)
-choice=st.radio('Track source',['Bundled held-out test track','Upload CSV'])
+choice=st.radio('Track source',['Bundled held-out test track','Upload CSV','Upload image'],on_change=clear_results)
 frame=None
 optimal=None
 if choice=='Bundled held-out test track':
-    name=st.selectbox('Held-out test track',['Austin','Monza','Silverstone'])
+    name=st.selectbox('Held-out test track',['Austin','Monza','Silverstone'],on_change=clear_results)
     st.info('These tracks were held out from training. They are examples for evaluation, not for selecting settings.')
     frame=bundled(name)
     race=pd.read_csv(ROOT/f'racelines/{name}.csv')
     race.columns=[c.strip().lstrip('#').strip() for c in race.columns]
     optimal=race[['x_m','y_m']].to_numpy()
-else:
+elif choice=='Upload CSV':
     st.write('CSV columns: x_m, y_m, w_tr_right_m, w_tr_left_m. Supply at least 100 ordered points around a closed loop, in driving order, with widths in metres. Do not repeat the first point at the end.')
     st.caption('The closing segment joins the last point to the first. Uploaded coordinates and widths are periodically resampled to approximately 5 m spacing.')
-    upload=st.file_uploader('Upload a track CSV',type=['csv'])
+    upload=st.file_uploader('Upload a track CSV',type=['csv'],on_change=clear_results)
     if upload:
         try:
             original=validate(pd.read_csv(upload))
             frame=resample(original)
         except (ValueError,TypeError,pd.errors.ParserError) as exc:
             st.error(str(exc)); st.stop()
+else:
+    st.write('Upload one dark closed track line on a light background (PNG or JPEG).')
+    st.caption('Image scale and constant widths are assumptions, not measurements. Extraction settings are fixed.')
+    upload=st.file_uploader('Upload track image',type=['png','jpg','jpeg'],on_change=clear_results)
+    lap_km=st.number_input('Lap length (km)',min_value=0.5,value=4.5,step=0.1,on_change=clear_results)
+    width_m=st.number_input('Width per side (m)',min_value=0.1,value=7.0,step=0.1,on_change=clear_results)
+    reverse=st.checkbox('Reverse direction',on_change=clear_results)
+    if upload:
+        try:
+            gray,pts,frame,report,warnings=image_track(upload.getvalue(),lap_km,width_m,reverse)
+        except Exception as exc:
+            clear_results()
+            st.error(f'Image extraction failed: {exc}'); st.stop()
+        for warning in warnings: st.warning(warning)
+        fig,ax=plt.subplots(figsize=(9,5))
+        ax.imshow(gray,cmap='gray')
+        ax.plot(pts[:,0],pts[:,1],color='red',lw=1)
+        ax.set_title('Traced centerline over uploaded image')
+        ax.axis('off')
+        st.pyplot(fig); plt.close(fig)
+        st.caption(f"Ordered {report['ordered_pixels']} of {report['skeleton_pixels']} skeleton pixels. Review the red trace before generating a raceline.")
+        st.download_button('Download track CSV',frame.to_csv(index=False).encode('utf-8'),
+                           file_name='extracted_track.csv',mime='text/csv')
 if frame is not None:
     for message in range_warnings(frame,lengths_cached()): st.warning(message)
     st.caption(f'{len(frame):,} points · lap length {length(frame):,.0f} m')
-    if st.button('Predict racing line',type='primary'):
+    if st.button('Generate raceline',type='primary'):
+        clear_results()
         try:
             with st.spinner('Running the five-seed ensemble on CPU…'):
-                fractions,offsets,line=predict(frame,models_cached())
+                st.session_state.raceline_result=predict(frame,models_cached())
         except Exception as exc:
             st.error(f'Inference failed: {exc}'); st.stop()
+    if 'raceline_result' in st.session_state:
+        fractions,offsets,line=st.session_state.raceline_result
         if optimal is not None:
             st.metric('Offset MAE vs optimal labels',f'{np.abs(offsets-frame.signed_offset_m.to_numpy()).mean():.3f} m')
             st.metric('Mean geometric distance to optimal polyline',f'{polyline_distance(line,optimal).mean():.3f} m')

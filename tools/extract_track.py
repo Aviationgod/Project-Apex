@@ -91,6 +91,47 @@ def curvature_stats(xy):
     return k
 
 
+def extract_track(gray, length_m=4500.0, width_m=7.0, reverse=False):
+    """Return CSV data, traced image pixels, diagnostics and warnings; never write files."""
+    if gray is None or gray.ndim != 2:
+        raise ValueError('Could not decode a grayscale track image.')
+    if not np.isfinite(length_m) or length_m <= 0 or round(length_m / 5) < 4:
+        raise ValueError('Lap length must be positive and produce at least four points.')
+    if not np.isfinite(width_m) or width_m <= 0:
+        raise ValueError('Width per side must be positive.')
+    warnings = []
+    mask, skel = thin_loop(gray)
+    if not skel.any():
+        raise ValueError("No skeleton pixels found; cannot extract a closed track.")
+    pts, n_skel = order_loop(skel)
+    coverage = len(pts) / n_skel
+    if coverage < 0.99:
+        raise ValueError(f"Ordered only {len(pts)} of {n_skel} skeleton pixels ({coverage:.2%}); "
+                "at least 99% is required. Check the image for gaps or branches.")
+    # Preserve relative smoothing across image resolutions: 2 px at 1000 px.
+    sigma_px = 0.002 * max(gray.shape)
+    xy, scale, px_len = smooth_resample(pts, length_m, sigma_px=sigma_px)
+    if reverse:
+        xy = xy[::-1]
+    spacing = length_m / len(xy)
+    radius = 1.0 / np.maximum(np.abs(curvature_stats(xy)), 1e-9)
+    if float(radius.min()) < 1.5 * width_m:
+        warnings.append(f" Tightest corner radius {float(radius.min()):.2f} m is below "
+              f"1.5 times the half-width ({1.5 * width_m:.2f} m); "
+              "the assumed track width may be too large for this corner.")
+
+    # Diagnostics that matter for the model and for the track widths
+    report = dict(
+        skeleton_pixels=n_skel, ordered_pixels=len(pts), ordered_fraction=round(coverage, 4),
+        metres_per_pixel=round(float(scale), 3), lap_length_m=round(length_m, 1), points=len(xy),
+        spacing_m=round(spacing, 2), min_radius_m=round(float(radius.min()), 1),
+        p5_radius_m=round(float(np.percentile(radius, 5)), 1),
+    )
+    frame = pd.DataFrame({'x_m': xy[:, 0], 'y_m': xy[:, 1],
+                          'w_tr_right_m': width_m, 'w_tr_left_m': width_m})
+    return frame, pts, report, warnings
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('image')
@@ -102,38 +143,15 @@ def main():
     args = p.parse_args()
 
     gray = cv2.imread(args.image, cv2.IMREAD_GRAYSCALE)
-    assert gray is not None, 'could not read image'
-    mask, skel = thin_loop(gray)
-    if not skel.any():
-        p.error("No skeleton pixels found; cannot extract a closed track.")
-    pts, n_skel = order_loop(skel)
-    coverage = len(pts) / n_skel
-    if coverage < 0.99:
-        p.error(f"Ordered only {len(pts)} of {n_skel} skeleton pixels ({coverage:.2%}); "
-                "at least 99% is required. Check the image for gaps or branches.")
-    # Preserve relative smoothing across image resolutions: 2 px at 1000 px.
-    sigma_px = 0.002 * max(gray.shape)
-    xy, scale, px_len = smooth_resample(pts, args.length, sigma_px=sigma_px)
-    if args.reverse:
-        xy = xy[::-1]
-    spacing = args.length / len(xy)
-    radius = 1.0 / np.maximum(np.abs(curvature_stats(xy)), 1e-9)
-    if float(radius.min()) < 1.5 * args.width:
-        print(f"WARNING: Tightest corner radius {float(radius.min()):.2f} m is below "
-              f"1.5 times the half-width ({1.5 * args.width:.2f} m); "
-              "the assumed track width may be too large for this corner.")
-
-    # Diagnostics that matter for the model and for the track widths
-    report = dict(
-        skeleton_pixels=n_skel, ordered_pixels=len(pts), ordered_fraction=round(coverage, 4),
-        metres_per_pixel=round(float(scale), 3), lap_length_m=round(args.length, 1), points=len(xy),
-        spacing_m=round(spacing, 2), min_radius_m=round(float(radius.min()), 1),
-        p5_radius_m=round(float(np.percentile(radius, 5)), 1),
-    )
+    try:
+        frame, pts, report, warnings = extract_track(gray, args.length, args.width, args.reverse)
+    except ValueError as exc:
+        p.error(str(exc))
+    xy = frame[['x_m', 'y_m']].to_numpy()
+    for warning in warnings:
+        print('WARNING:', warning)
     print(report)
-
-    pd.DataFrame({'x_m': xy[:, 0], 'y_m': xy[:, 1],
-                  'w_tr_right_m': args.width, 'w_tr_left_m': args.width}).to_csv(args.out, index=False)
+    frame.to_csv(args.out, index=False)
 
     fig, ax = plt.subplots(1, 2, figsize=(14, 6))
     ax[0].imshow(gray, cmap='gray')
