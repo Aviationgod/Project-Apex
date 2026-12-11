@@ -38,7 +38,8 @@ def image_track(data, lap_km, width_m, direction):
         frame = frame.iloc[::-1].reset_index(drop=True)
         # Reversing swaps left/right; image extraction currently gives equal widths.
         frame[['w_tr_left_m', 'w_tr_right_m']] = frame[['w_tr_right_m', 'w_tr_left_m']].to_numpy()
-    return gray, pts, resample(validate(frame)), report, warnings
+    # Already sampled at ~5 m by the extractor; do not resample a second time.
+    return gray, pts, validate(frame), report, warnings
 
 
 st.set_page_config(page_title='Project Apex — v1',layout='wide')
@@ -84,11 +85,17 @@ else:
         for warning in warnings: st.warning(warning)
         fig,ax=plt.subplots(figsize=(9,5))
         ax.imshow(gray,cmap='gray')
-        ax.plot(pts[:,0],pts[:,1],color='red',lw=1)
-        ax.set_title('Traced centerline over uploaded image')
+        pixels=frame[['x_m','y_m']].to_numpy()/report['metres_per_pixel']
+        pixels[:,1]*=-1
+        pixels=np.vstack([pixels,pixels[0]])
+        ax.plot(pixels[:,0],pixels[:,1],color='red',lw=1)
+        ax.set_title('Final model centerline over uploaded image')
         ax.axis('off')
         st.pyplot(fig); plt.close(fig)
-        st.caption(f"Ordered {report['ordered_pixels']} of {report['skeleton_pixels']} skeleton pixels. Review the red trace before generating a raceline.")
+        st.caption(f"Ordered {report['ordered_pixels']} of {report['skeleton_pixels']} skeleton pixels. Red is the exact centerline used for the CSV and model.")
+        st.metric('Mean centerline-to-skeleton distance',f"{report['mean_skeleton_distance_m']:.3f} m")
+        st.metric('Max sampled centerline-to-skeleton distance',f"{report['max_skeleton_distance_m']:.3f} m")
+        st.caption('Distances use samples at most 0.5 image pixels apart along the final closed line, measured to the nearest skeleton pixel centre and converted using the assumed lap length. Pixel quantisation contributes to these distances; this is not a continuous-distance guarantee.')
         st.download_button('Download track CSV',frame.to_csv(index=False).encode('utf-8'),
                            file_name='extracted_track.csv',mime='text/csv')
 if frame is not None:
